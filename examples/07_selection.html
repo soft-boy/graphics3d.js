@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>07 - selection</title>
+<link rel="stylesheet" href="examples.css">
+<body>
+<h1>07 - selection</h1>
+<p>Clicking on objects: getSelectedObject, getPixelColor and getPixelDistance. Click any shape. <kbd>Esc</kbd> stops. &nbsp; <a href="../index.html">all examples</a></p>
+<script type="module">
+import "../graphics3d.js";
+
+await makeGraphicsWindow(800, 600);
+
+const NAMES = ["tetrahedron", "cube", "octahedron", "dodecahedron", "icosahedron", "truncated icosahedron",
+               "snub dodecahedron", "small cubicuboctahedron"];
+
+function startWorld(world) {
+  enableSelection();
+  setBackground("black");
+  world.solids = [];
+  for (const name of NAMES) {
+    const model = Polyhedron3D(name, { colors: ["crimson", "gold", "royalblue", "seagreen"] });
+    setSelectionLabel(model, name);
+    world.solids.push(model);
+  }
+  world.message = "click a shape";
+  world.angle = 0;
+  world.hud = Canvas2D(780, 40, 1.0);
+  setCameraPosition(0, 0, 9);
+  addLight(0, 5, 10, 0.8);
+  setAmbientLight(0.4);
+  onMousePress(mousePressed);
+}
+
+function mousePressed(world, x, y, button) {
+  const name = getSelectedObject(x, y);
+  if (name === null) world.message = "nothing there";
+  else world.message = `${name}   color (${getPixelColor(x, y).join(", ")})   ${getPixelDistance(x, y).toFixed(1)} away`;
+}
+
+function updateWorld(world) {
+  world.angle += 1;
+}
+
+function drawWorld(world) {
+  world.solids.forEach((model, i) => {
+    draw3D(model, (i % 4 - 1.5) * 2.3, 1.3 - Math.floor(i / 4) * 2.6, 0, world.angle, world.angle * 0.7, 0);
+  });
+  clearCanvas2D(world.hud, [0.1, 0.1, 0.1, 1]);
+  drawString2D(world.hud, world.message, 8, 6, { size: 24, color: "white" });
+  draw2D(world.hud, 10, 550);
+}
+
+runGraphics(startWorld, updateWorld, drawWorld);
+</script>
+</body>
+</html>

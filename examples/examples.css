@@ -1,0 +1,7 @@
+body { margin: 0; padding: 24px; background: #16181d; color: #d7dae0; font: 15px/1.5 system-ui, sans-serif; }
+h1 { font-size: 18px; margin: 0 0 4px; }
+p { margin: 0 0 14px; color: #9aa0ac; }
+a { color: #7db4ff; }
+canvas { border-radius: 6px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5); }
+kbd { background: #2a2e37; border-radius: 4px; padding: 1px 6px; font: 13px ui-monospace, monospace; color: #d7dae0; }
+ul { padding-left: 20px; } li { margin: 6px 0; }

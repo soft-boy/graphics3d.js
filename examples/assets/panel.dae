@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+ <asset><up_axis>Y_UP</up_axis></asset>
+ <library_effects><effect id="fx"><profile_COMMON><technique sid="c"><lambert><diffuse><color>0.1 0.8 0.9 1</color></diffuse></lambert></technique></profile_COMMON></effect></library_effects>
+ <library_materials><material id="mat"><instance_effect url="#fx"/></material></library_materials>
+ <library_geometries><geometry id="g"><mesh>
+  <source id="p"><float_array id="pa" count="12">-1 0 0 1 0 0 1 2 0 -1 2 0</float_array><technique_common><accessor source="#pa" count="4" stride="3"/></technique_common></source>
+  <vertices id="v"><input semantic="POSITION" source="#p"/></vertices>
+  <polylist material="m" count="1"><input semantic="VERTEX" source="#v" offset="0"/><vcount>4</vcount><p>0 1 2 3</p></polylist>
+ </mesh></geometry></library_geometries>
+ <library_visual_scenes><visual_scene id="s"><node id="n"><translate>0 -1 0</translate>
+  <instance_geometry url="#g"><bind_material><technique_common><instance_material symbol="m" target="#mat"/></technique_common></bind_material></instance_geometry></node></visual_scene></library_visual_scenes>
+</COLLADA>

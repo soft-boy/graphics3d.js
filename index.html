@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>graphics3d.js</title>
+<link rel="stylesheet" href="examples/examples.css">
+<body>
+<h1>graphics3d.js</h1>
+<p>Simple 3D animations and games in the browser, drawn with WebGPU. This is the spinning sphere from the quick start.</p>
+<script type="module">
+import "./graphics3d.js";
+
+await makeGraphicsWindow(800, 600);
+
+function startWorld(world) {
+  world.earth = Sphere3D(3, 36, { colors: ["red", "blue"] });
+  world.angle = 0;
+}
+
+function updateWorld(world) {
+  world.angle += 1;
+}
+
+function drawWorld(world) {
+  draw3D(world.earth, 0, 0, -10, 0, world.angle, 0);
+}
+
+runGraphics(startWorld, updateWorld, drawWorld);
+</script>
+<h1 style="margin-top: 24px">Examples</h1>
+<ul>
+  <li><a href="examples/01_shapes.html">01 - shapes</a>: every kind of shape, lighting, textures, lines, wire frame, 2D overlay</li>
+  <li><a href="examples/02_viewports_fog.html">02 - viewports and fog</a>: two cameras on one scene</li>
+  <li><a href="examples/03_model_files.html">03 - model files</a>: Wavefront .obj and Collada .dae models</li>
+  <li><a href="examples/04_lines_and_sky.html">04 - lines and sky</a>: a line grid, a sky dome and a star polyhedron</li>
+  <li><a href="examples/05_many_models.html">05 - many models</a>: thousands of models per frame</li>
+  <li><a href="examples/06_canvas_and_images.html">06 - canvas and images</a>: 2D drawing, images and a live texture</li>
+  <li><a href="examples/07_selection.html">07 - selection</a>: clicking on objects</li>
+</ul>
+</body>
+</html>

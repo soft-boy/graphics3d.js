@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>04 - lines and sky</title>
+<link rel="stylesheet" href="examples.css">
+<body>
+<h1>04 - lines and sky</h1>
+<p>Standing inside a line grid under a sky dome, with a star polyhedron placed with the transformation stack. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> and the arrow keys walk around. <kbd>Esc</kbd> stops. &nbsp; <a href="../index.html">all examples</a></p>
+<script type="module">
+import "../graphics3d.js";
+import { flyControls } from "./common.js";
+
+await makeGraphicsWindow(800, 600);
+
+function startWorld(world) {
+  const grid = [];
+  for (let i = -10; i <= 10; i++) grid.push([i, 0, -10], [i, 0, 10], [-10, 0, i], [10, 0, i]);
+  world.grid = Lines3D(grid, "lime", 1);
+  world.post = Lines3D([[0, 0, 0], [0, 3, 0]], "red", 6);
+  world.dome = Hemisphere3D(50, 16, { colors: ["skyblue", "deepskyblue"] });
+  world.blimp = Ellipsoid3D(2, 1, 1, { colors: ["orange", "white"] });
+  world.tent = Triangles3D([[1, 0, 0], [-1, 0, 0], [0, 3, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0],
+                            [-1, 0, 0], [0, 0, 1], [0, 3, 0], [1, 0, 0], [0, 0, 1], [0, 3, 0]]);
+  world.star = Polyhedron3D("great dodecahedron", { colors: ["gold", "crimson", "teal"] });
+  world.frames = 0;
+  setCameraPosition(0, 1.5, 4);
+}
+
+function updateWorld(world) {
+  world.frames += 1;
+  flyControls(0.1);
+}
+
+function drawWorld(world) {
+  const f = world.frames;
+  draw3D(world.dome);
+  draw3D(world.grid);
+  draw3D(world.post, 0, 0, -6);
+  draw3D(world.blimp, -3.5, 2.5, -7, 0, f * 2, 20);
+  draw3D(world.tent, 3.5, 0, -7, 0, f * 2, 0);
+
+  translateAxes(0, 4.2, -8);              // everything until endTransformation is moved and spun
+  rotateAroundVector(f * 3, 1, 1, 0);
+  draw3D(world.star, { scale: 1.3 });
+  endTransformation();
+  endTransformation();
+}
+
+runGraphics(startWorld, updateWorld, drawWorld);
+</script>
+</body>
+</html>

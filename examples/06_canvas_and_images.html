@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>06 - canvas and images</title>
+<link rel="stylesheet" href="examples.css">
+<body>
+<h1>06 - canvas and images</h1>
+<p>2D drawing: every canvas function, an image loaded from a file, and a canvas used as a live texture on a spinning box. <kbd>Esc</kbd> stops. &nbsp; <a href="../index.html">all examples</a></p>
+<script type="module">
+import "../graphics3d.js";
+
+await makeGraphicsWindow(800, 600);
+
+function startWorld(world) {
+  setBackground("darkslateblue");
+  world.frames = 0;
+  world.crate = loadImage("assets/crate.png");
+  world.small = resizeImage(world.crate, 48, 48);
+
+  // a static canvas: drawn once here, shown every frame
+  const art = Canvas2D(300, 220, 1.0);
+  clearCanvas2D(art, "khaki");
+  fillPolygon2D(art, [[20, 200], [90, 30], [160, 200]], "purple");
+  drawPolygon2D(art, [[20, 200], [90, 30], [160, 200]], "black", 3);
+  fillEllipse2D(art, 90, 150, 70, 30, "orange");
+  drawEllipse2D(art, 90, 150, 90, 44, "white", 3);
+  fillCircle2D(art, 230, 60, 35, "tomato");
+  drawCircle2D(art, 230, 60, 45, "firebrick", 4);
+  fillRectangle2D(art, 190, 130, 90, 60, "seagreen");
+  drawRectangle2D(art, 185, 125, 100, 70, "darkgreen", 3);
+  drawLine2D(art, 10, 10, 290, 10, "black", 2);
+  for (let i = 0; i < 280; i += 4) drawPoint2D(art, 10 + i, 16, "red");
+  drawString2D(art, "Canvas2D", 172, 196, { size: 20, color: "black", italic: true });
+  world.art = art;
+
+  world.hud = Canvas2D(300, 60);            // a dynamic canvas: redrawn every frame
+  world.spinner = Canvas2D(160, 160, 1.0);
+  world.screen = Canvas2D(128, 128, 1.0);   // drawn every frame, then used as a texture
+  world.tv = Box3D(3, 3, 3, { texture: world.screen });
+  setCameraPosition(0, 0, 9);
+}
+
+function updateWorld(world) {
+  world.frames += 1;
+}
+
+function drawWorld(world) {
+  const f = world.frames;
+  clearCanvas2D(world.screen, "black");
+  fillCircle2D(world.screen, 64 + 40 * Math.cos(f * 0.1), 64 + 40 * Math.sin(f * 0.1), 14, "cyan");
+  drawString2D(world.screen, String(Math.floor(f / 60)), 44, 44, { size: 40, color: "yellow", bold: true });
+  updateTexture(world.tv, world.screen);
+  draw3D(world.tv, 2.2, -0.3, 0, f * 0.5, f, 0);
+
+  draw2D(world.art, 20, 20);
+
+  clearCanvas2D(world.hud, [0, 0, 0, 0.5]);
+  drawString2D(world.hud, "Seconds: " + (getElapsedTime() / 1000).toFixed(1), 10, 12, { size: 32, color: "white" });
+  draw2D(world.hud, 20, 260);
+
+  clearCanvas2D(world.spinner);
+  drawImage2D(world.spinner, world.crate, 80, 80, { rotate: f * 2, scale: 0.7 });
+  drawImage2D(world.spinner, world.small, 30, 30, { flipVertical: true });
+  draw2D(world.spinner, 20, 340);
+}
+
+runGraphics(startWorld, updateWorld, drawWorld);
+</script>
+</body>
+</html>

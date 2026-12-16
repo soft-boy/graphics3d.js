@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>05 - many models</title>
+<link rel="stylesheet" href="examples.css">
+<body>
+<h1>05 - many models</h1>
+<p>A stress test: thousands of spinning models per frame, with the real frame rate on screen. <kbd>↑</kbd><kbd>↓</kbd> change how many are drawn. <kbd>Esc</kbd> stops. &nbsp; <a href="../index.html">all examples</a></p>
+<script type="module">
+import "../graphics3d.js";
+
+await makeGraphicsWindow(600, 600);
+
+function startWorld(world) {
+  world.box = Box3D(0.5, 0.5, 0.5);
+  world.ball = Sphere3D(0.3, 12, { colors: ["white", "dodgerblue"] });
+  world.count = 992;
+  world.frames = 0;
+  world.hud = Canvas2D(420, 40, 1.0);
+  setFrameRate(120);
+  addLight(0, 20, 20);
+  setCameraPosition(0, 0, 40);
+  onKeyPress((w) => { w.count = Math.min(w.count + 500, 8000); }, "up");
+  onKeyPress((w) => { w.count = Math.max(w.count - 500, 500); }, "down");
+}
+
+function updateWorld(world) {
+  world.frames += 1;
+}
+
+function drawWorld(world) {
+  const f = world.frames;
+  const side = Math.floor(Math.sqrt(world.count));
+  const spacing = 30 / side;
+  for (let i = 0; i < world.count; i++) {
+    const model = i % 2 ? world.box : world.ball;
+    draw3D(model, (i % side - side / 2) * spacing, (Math.floor(i / side) - side / 2) * spacing, 0, f, f * 2, 0);
+  }
+  clearCanvas2D(world.hud, [0, 0, 0, 0.6]);
+  drawString2D(world.hud, `${world.count} models   ${getActualFrameRate().toFixed(0)} fps   (up/down)`, 8, 6, { size: 24 });
+  draw2D(world.hud, 8, 8);
+}
+
+runGraphics(startWorld, updateWorld, drawWorld);
+</script>
+</body>
+</html>

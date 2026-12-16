@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>03 - model files</title>
+<link rel="stylesheet" href="examples.css">
+<body>
+<h1>03 - model files</h1>
+<p>A Wavefront .obj cube (with a .mtl material and a texture) and a Collada .dae panel. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> and the arrow keys fly around. <kbd>Esc</kbd> stops. &nbsp; <a href="../index.html">all examples</a></p>
+<script type="module">
+import "../graphics3d.js";
+import { flyControls } from "./common.js";
+
+await makeGraphicsWindow(800, 600);
+
+function startWorld(world) {
+  setBackground("slategray");
+  world.cube = ObjModel3D("assets/cube.obj");
+  world.panel = ColladaModel3D("assets/panel.dae", { stats: true });
+  world.crate = Box3D(2, 2, 2, { texture: "assets/crate.png" });
+  world.floor = Rect3D(16, 16, { texture: "assets/crate.png", textureRepeat: 8 });
+  world.angle = 0;
+  setCameraPosition(0, 2, 10);
+  setCameraRotation(0, -10, 0);
+  addLight(5, 10, 10, 0.8);
+  setAmbientLight(0.4);
+}
+
+function updateWorld(world) {
+  world.angle += 1.5;
+  flyControls();
+}
+
+function drawWorld(world) {
+  draw3D(world.floor, 0, -1.5, 0, -90, 0, 0);
+  draw3D(world.cube, -3.5, 0, 0, 0, world.angle, 0);
+  draw3D(world.crate, 0, 0, 0, world.angle * 0.5, world.angle, 0);
+  draw3D(world.panel, 3.5, 0, 0, 0, world.angle, 0);
+}
+
+runGraphics(startWorld, updateWorld, drawWorld);
+</script>
+</body>
+</html>

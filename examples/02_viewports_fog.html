@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>02 - viewports and fog</title>
+<link rel="stylesheet" href="examples.css">
+<body>
+<h1>02 - viewports and fog</h1>
+<p>Two viewports looking at one scene (front view on top, bird's-eye view below), with fog. <kbd>←</kbd><kbd>→</kbd> slide the box. <kbd>F</kbd> switches the fog. <kbd>Esc</kbd> stops. &nbsp; <a href="../index.html">all examples</a></p>
+<script type="module">
+import "../graphics3d.js";
+
+await makeGraphicsWindow(800, 600);
+
+function startWorld(world) {
+  const w = getWindowWidth(), h = getWindowHeight();
+  createViewport("front", 0, 0, w, h / 2);
+  createViewport("top", 0, h / 2, w, h / 2);
+
+  world.box = Box3D(3, 1, 5);
+  world.ball = Sphere3D(0.8, 12, { colors: ["white", "red"] });
+  world.x = 0;
+  world.fog = true;
+
+  useViewportCamera("front");
+  setCameraPosition(0, 2, 15);
+  setCameraRotation(0, 0, 0);
+  useViewportCamera("top");
+  setCameraPosition(0, 40, -14);
+  setCameraRotation(0, -90, 0);
+
+  setBackground("gray");
+  makeFog(0.03, "gray", 2);
+  onKeyPress(toggleFog, "f");
+
+  world.label = Canvas2D(330, 30, 1.0);
+}
+
+function toggleFog(world) {
+  world.fog = !world.fog;
+  if (world.fog) makeFog(0.03, "gray", 2);
+  else removeFog();
+}
+
+function updateWorld(world) {
+  if (isKeyPressed("left")) world.x -= 0.1;
+  if (isKeyPressed("right")) world.x += 0.1;
+}
+
+function drawScene(world) {
+  draw3D(world.box, world.x, 0, 0);
+  for (let i = 0; i < 10; i++) draw3D(world.ball, -7 + i * 1.6, 0, -4 - i * 3);   // fading into the fog
+}
+
+function drawWorld(world) {
+  for (const name of ["front", "top"]) {
+    useViewport(name);
+    drawScene(world);
+    clearCanvas2D(world.label, [0, 0, 0, 0.4]);
+    drawString2D(world.label, `${name} view   fog ${world.fog ? "on" : "off"} (F)`, 8, 4, { size: 20 });
+    draw2D(world.label, 8, 8);
+  }
+}
+
+runGraphics(startWorld, updateWorld, drawWorld);
+</script>
+</body>
+</html>

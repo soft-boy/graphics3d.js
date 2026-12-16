@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>01 - shapes</title>
+<link rel="stylesheet" href="examples.css">
+<body>
+<h1>01 - shapes</h1>
+<p>Every kind of shape, with lighting, textures, thick lines, wire frame and a 2D overlay. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> and the arrow keys fly around. <kbd>Esc</kbd> stops. &nbsp; <a href="../index.html">all examples</a></p>
+<script type="module">
+import "../graphics3d.js";
+import { flyControls } from "./common.js";
+
+await makeGraphicsWindow(800, 600);
+
+function startWorld(world) {
+  setBackground("midnightblue");
+  world.earth = Sphere3D(1.5, 24, { colors: ["red", "blue"] });
+  world.box = Box3D(1.5, 1.5, 1.5);
+  world.torus = Torus3D(1.2, 0.4, 24, 12, { colors: ["gold", "darkorange"] });
+  world.cone = Cone3D(2, 0.8, { colors: ["white", "hotpink"] });
+  world.cylinder = Cylinder3D(2, 0.6, { colors: ["lime", "green"] });
+  world.poly = Polyhedron3D("rhombicosidodecahedron", { colors: { 3: "red", 4: "blue", 5: "green" } });
+  world.snub = Polyhedron3D("snub cube");
+  world.lines = Lines3D([[-6, -2, 0], [6, -2, 0], [0, -2, -6], [0, -2, 6], [-6, -2, -6], [6, -2, 6]], "yellow", 3);
+  world.pyramid = CustomPolygons3D([[1, 0, 1], [-1, 0, 1], [-1, 0, -1], [1, 0, -1], [0, 2, 0]],
+                                   [[0, 1, 2, 3], [1, 0, 4], [2, 1, 4], [3, 2, 4], [0, 3, 4]]);
+  const heights = [];
+  for (let x = 0; x < 21; x++) {
+    heights.push([]);
+    for (let z = 0; z < 21; z++) heights[x].push(Math.sin(x * 0.7) * Math.cos(z * 0.7) * 0.6);
+  }
+  world.terrain = Terrain3D(heights, 1, { colors: ["darkgreen", "forestgreen", "olivedrab"] });
+
+  // a checkerboard texture, drawn on a canvas instead of loaded from a file
+  const tile = Canvas2D(64, 64, 1.0);
+  clearCanvas2D(tile, "white");
+  for (let i = 0; i < 8; i++) {
+    for (let j = 0; j < 8; j++) {
+      if ((i + j) % 2 === 0) fillRectangle2D(tile, i * 8, j * 8, 8, 8, "steelblue");
+    }
+  }
+  drawString2D(tile, "A", 4, 4, { size: 40, color: "red", bold: true });
+  loadTexture(tile, "checker");
+  world.texball = Sphere3D(1.2, 24, { texture: "checker" });
+  world.texbox = Box3D(1.5, 1.5, 1.5, { texture: "checker" });
+  world.rect = Rect3D(3, 2, { texture: "checker", textureRepeat: 2 });
+
+  world.hud = Canvas2D(260, 70);
+  world.cross = Canvas2D(50, 50, 1.0);
+  drawLine2D(world.cross, 25, 0, 25, 50, "white");
+  drawLine2D(world.cross, 0, 25, 50, 25, "white");
+  drawCircle2D(world.cross, 25, 25, 8, "red", 2);
+
+  world.angle = 0;
+  world.frames = 0;
+  setCameraPosition(0, 3, 12);
+  setCameraRotation(0, -12, 0);
+  addLight(10, 10, 10, 0.9);
+  setAmbientLight(0.35);
+}
+
+function updateWorld(world) {
+  world.angle += 2;
+  world.frames += 1;
+  flyControls();
+}
+
+function drawWorld(world) {
+  const a = world.angle;
+  draw3D(world.terrain, 0, -2.6, 0);
+  draw3D(world.lines);
+  draw3D(world.earth, -4, 0.5, 0, 0, a, 0);
+  draw3D(world.box, -1.3, 0.5, 0, a, a, 0);
+  draw3D(world.torus, 1.5, 0.5, 0, 60, a, 0);
+  draw3D(world.cone, 4, -0.5, 0, 0, a, 0);
+  draw3D(world.cylinder, 6, 0.5, -2, 0, a, 0);
+  draw3D(world.poly, -4, 3.2, -1, a, a, 0);
+  draw3D(world.snub, -1.5, 3.2, -1, a, a, 0);
+  draw3D(world.pyramid, 1.2, 2.4, -1, 0, a, 0);
+  draw3D(world.texball, 3.8, 3.2, -1, 0, a, 0);
+  draw3D(world.texbox, -6.5, 0.5, -2, 20, a, 0);
+  draw3D(world.rect, 6.5, 3.4, -3, 0, -20, 0);
+
+  setWireFrame(true);                     // a wire frame copy, placed with the transformation stack
+  translateAxes(0, 5.2, -2);
+  rotateYAxis(a);
+  draw3D(world.snub, { scale: 1.2 });
+  endTransformation();
+  endTransformation();
+  setWireFrame(false);
+
+  clearCanvas2D(world.hud, [0, 0, 0, 0.5]);
+  drawString2D(world.hud, "Frame: " + world.frames, 10, 8, { size: 30, color: "white" });
+  drawRectangle2D(world.hud, 0, 0, 260, 70, "gold", 3);
+  draw2D(world.hud, 10, 10);
+  draw2D(world.cross, getWindowWidth() / 2 - 25, getWindowHeight() / 2 - 25);
+}
+
+runGraphics(startWorld, updateWorld, drawWorld);
+</script>
+</body>
+</html>
