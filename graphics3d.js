@@ -1,7 +1,6 @@
 // graphics3d.js - simple interactive 3D animations and games in the browser, rendered with WebGPU.
 //
-// A WebGPU implementation of the graphics3d API designed by Andrew Merrill
-// (https://inside.catlin.edu/site/compsci/resources/python/graphics/PythonGraphics3D.html).
+// A WebGPU implementation of the graphics3d API designed by Andrew Merrill.
 //
 //   <script type="module">
 //   import "./graphics3d.js";
@@ -2275,7 +2274,7 @@ export function ColladaModel3D(filename, ...args) {
 }
 
 ///////////////////////////////////////////////////////////////////////////
-// make every function a global, like Python's "from graphics3d import *"
+// make every function a global
 
 if (!globalThis.GRAPHICS3D_NO_GLOBALS) {
   for (const [name, value] of Object.entries(api)) globalThis[name] = value;

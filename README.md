@@ -5,11 +5,8 @@ browser, rendered with WebGPU. No build step and no dependencies.
 
 **[Live demo](https://soft-boy.github.io/graphics3d.js/)** (needs a browser with WebGPU: current Chrome, Edge or Safari)
 
-It implements the `graphics3d` API designed by Andrew Merrill for teaching
-([original documentation](https://inside.catlin.edu/site/compsci/resources/python/graphics/PythonGraphics3D.html)).
-The original is a Python library on Pygame and OpenGL; this is a fresh implementation of the
-same functions for the web, so a program written for the original translates almost line for
-line.
+It implements the `graphics3d` API designed by Andrew Merrill for teaching: a small set of
+functions for building models, placing a camera and lights, and running an animation loop.
 
 ![Shapes, lighting, textures and a 2D overlay](docs/01_shapes.png)
 
@@ -40,10 +37,10 @@ runGraphics(startWorld, updateWorld, drawWorld);
 
 - [Run it](#run-it)
 - [How a program is structured](#how-a-program-is-structured)
-- [Coming from the Python version](#coming-from-the-python-version)
+- [Arguments and loading](#arguments-and-loading)
 - [Examples](#examples)
 - [API reference](#api-reference)
-- [Differences from the original library](#differences-from-the-original-library)
+- [Notes and limitations](#notes-and-limitations)
 - [How it works](#how-it-works)
 - [Credits](#credits)
 
@@ -86,24 +83,22 @@ Conventions:
 - **2D coordinates** are in CSS pixels from the top-left corner of the canvas.
 - **Esc** stops the animation.
 
-`import "./graphics3d.js"` defines every function as a global, like Python's
-`from graphics3d import *`. If you would rather not have globals, set
+`import "./graphics3d.js"` defines every function as a global. If you would rather not have globals, set
 `globalThis.GRAPHICS3D_NO_GLOBALS = true` first and use named imports:
 `import { makeGraphicsWindow, Sphere3D } from "./graphics3d.js"`.
 
-## Coming from the Python version
+## Arguments and loading
 
-| Python | JavaScript |
-|---|---|
-| `makeGraphicsWindow(800, 600)` | `await makeGraphicsWindow(800, 600)` |
-| `Sphere3D(3, 36, colors=["red", "blue"])` | `Sphere3D(3, 36, { colors: ["red", "blue"] })` |
-| `draw3D(model, scale=2)` | `draw3D(model, { scale: 2 })` |
-| `(1, 0, 0)` tuples for points and colors | `[1, 0, 0]` arrays |
-| `colors={3: "red", 4: "blue"}` | `{ colors: { 3: "red", 4: "blue" } }` |
-| `None` | `null` |
+Arguments can always be given by position. Named arguments go in one object at the end of the
+call:
 
-Arguments can always be given by position, exactly as in Python. Named arguments go in one
-object at the end of the call.
+```js
+Sphere3D(3, 36, { colors: ["red", "blue"] });
+draw3D(model, { scale: 2 });
+Polyhedron3D("cuboctahedron", { colors: { 3: "red", 4: "blue" } });
+```
+
+Points and colors are arrays such as `[1, 0, 0]`. `makeGraphicsWindow` must be awaited.
 
 Files load in the background in a browser. A model, texture or image made from a file can be
 used straight away: a model is invisible, a textured shape is white, and an image is skipped
@@ -140,10 +135,8 @@ Each page in `examples/` stands on its own. With the server running, open for ex
 
 ## API reference
 
-This is a summary. The
-[original documentation](https://inside.catlin.edu/site/compsci/resources/python/graphics/PythonGraphics3D.html)
-describes every argument in detail and applies here except where
-[noted below](#differences-from-the-original-library). Defaults are shown as `name = value`;
+This is a summary; see [Notes and limitations](#notes-and-limitations) for the details that
+matter in a browser. Defaults are shown as `name = value`;
 pass them by position or by name in a trailing object.
 
 ### Window and main loop
@@ -327,11 +320,11 @@ Key names are strings such as `"a"`, `"space"`, `"left"`, `"f1"` and `"left shif
 | `convertToComponents2D(heading, length)`, `convertToAngle2D(x, z)` | The same on the flat XZ plane. |
 | `getColorsList()`, `getPolyhedraList()` | Available color and polyhedron names. |
 
-## Differences from the original library
+## Notes and limitations
 
 Most of these come from running inside a web page.
 
-- **Loading is asynchronous.** See [Coming from the Python version](#coming-from-the-python-version).
+- **Loading is asynchronous.** See [Arguments and loading](#arguments-and-loading).
 - **Frame rate** cannot exceed the display's refresh rate, and browsers pause animation in
   background tabs.
 - **Moving the mouse.** A page cannot move the pointer, so `moveMouse` does nothing. For
@@ -348,8 +341,7 @@ Most of these come from running inside a web page.
   as `"KeyA"`. Use `sameKeys` and `getKeyName` instead of comparing them yourself.
 - **Game controllers** use the browser Gamepad API, which only reports a controller after one
   of its buttons has been pressed.
-- **Polyhedra.** 24 are available, including every convex one the original lists. Three star
-  polyhedra are missing: great ditrigonal icosidodecahedron, great icosicosidodecahedron and
+- **Polyhedra.** 24 are available. Three star polyhedra from the API are missing: great ditrigonal icosidodecahedron, great icosicosidodecahedron and
   great rhombicuboctahedron.
 - **Wire frame width.** `setWireFrame(true, 5)` accepts the width but always draws lines one
   pixel wide. `Lines3D` widths do work.
@@ -387,5 +379,5 @@ Everything is in `graphics3d.js`.
 
 ## Credits
 
-The `graphics3d` API was designed and first implemented by Andrew Merrill at Catlin Gabel
-School. This repository is an independent implementation of that API for WebGPU.
+The `graphics3d` API was designed by Andrew Merrill at Catlin Gabel School. This repository
+is an independent implementation of that API for WebGPU.
