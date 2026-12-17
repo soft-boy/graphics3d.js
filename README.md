@@ -3,6 +3,8 @@
 A single-file JavaScript library for making simple interactive 3D animations and games in the
 browser, rendered with WebGPU. No build step and no dependencies.
 
+**[Live demo](https://soft-boy.github.io/graphics3d.js/)** (needs a browser with WebGPU: current Chrome, Edge or Safari)
+
 It implements the `graphics3d` API designed by Andrew Merrill for teaching
 ([original documentation](https://inside.catlin.edu/site/compsci/resources/python/graphics/PythonGraphics3D.html)).
 The original is a Python library on Pygame and OpenGL; this is a fresh implementation of the
